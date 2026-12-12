@@ -1,4 +1,5 @@
-import { GITHUB_APP_ID, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GITHUB_INSTALLATION_ID, GITHUB_PRIVATE_KEY, OPENALEX_EMAIL } from '$env/static/private';
+import { building } from '$app/environment';
+import { env } from '$env/dynamic/private';
 import crypto from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
@@ -14,12 +15,14 @@ export const constants = {
 	TMP_DIR: join(process.cwd(), 'tmp'),
 	DATA_DIR: join(process.cwd(), 'data'),
 	FAKE_DATA: import.meta.env['VITE_FAKE_DATA'] === 'true',
-	GITHUB_APP_ID: GITHUB_APP_ID ? parseInt(GITHUB_APP_ID) as number : undefined,
-	GITHUB_PRIVATE_KEY: GITHUB_PRIVATE_KEY as string | undefined,
-	GITHUB_CLIENT_ID: GITHUB_CLIENT_ID as string | undefined,
-	GITHUB_CLIENT_SECRET: GITHUB_CLIENT_SECRET as string | undefined,
-	GITHUB_INSTALLATION_ID: GITHUB_INSTALLATION_ID ? parseInt(GITHUB_INSTALLATION_ID) as number : undefined,
-	OPENALEX_EMAIL: OPENALEX_EMAIL || '',
+	// Secrets are read at runtime (not baked into the build), so the Docker image holds none.
+	// They are getters because $env/dynamic/private cannot be read while prerendering.
+	get GITHUB_APP_ID() { return env['GITHUB_APP_ID'] ? parseInt(env['GITHUB_APP_ID']) as number : undefined; },
+	get GITHUB_PRIVATE_KEY() { return env['GITHUB_PRIVATE_KEY'] as string | undefined; },
+	get GITHUB_CLIENT_ID() { return env['GITHUB_CLIENT_ID'] as string | undefined; },
+	get GITHUB_CLIENT_SECRET() { return env['GITHUB_CLIENT_SECRET'] as string | undefined; },
+	get GITHUB_INSTALLATION_ID() { return env['GITHUB_INSTALLATION_ID'] ? parseInt(env['GITHUB_INSTALLATION_ID']) as number : undefined; },
+	get OPENALEX_EMAIL() { return env['OPENALEX_EMAIL'] || ''; },
 	GITHUB_OWNER: 'angeluriot',
 	GITHUB_REPO: 'Papermap',
 	GITHUB_DEFAULT_BRANCH: 'main',
@@ -28,6 +31,10 @@ export const constants = {
 
 export function github_enabled()
 {
+	// Prerendered pages are built without secrets: VITE_GITHUB_ENABLED says if prod has them.
+	if (building)
+		return import.meta.env['VITE_GITHUB_ENABLED'] === 'true';
+
 	return Boolean(
 		constants.GITHUB_APP_ID && constants.GITHUB_APP_ID !== 1 &&
 		constants.GITHUB_PRIVATE_KEY && constants.GITHUB_PRIVATE_KEY !== 'your-private-key' &&

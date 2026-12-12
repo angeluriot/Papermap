@@ -1,0 +1,17 @@
+name: Build image
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: read
+      packages: write
+    uses: angeluriot/infra/.github/workflows/build-image.yml@main
+    with:
+      image: papermap
+      dockerfile: dockerfile
