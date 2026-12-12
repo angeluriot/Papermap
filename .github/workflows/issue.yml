@@ -10,22 +10,29 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+    - name: Checkout the Discord script
+      uses: actions/checkout@v4
+      with:
+        sparse-checkout: scripts/discord.js
+        sparse-checkout-cone-mode: false
+
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
     - name: Send Issue to Discord
       env:
+        DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
         URL: ${{ github.event.issue.html_url }}
         TITLE: ${{ github.event.issue.title }}
         BODY: ${{ github.event.issue.body }}
         USER: ${{ github.event.issue.user.login }}
         LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
-      uses: appleboy/ssh-action@master
-      with:
-        host: ${{ secrets.SSH_HOST }}
-        username: ${{ secrets.SSH_USERNAME }}
-        password: ${{ secrets.SSH_PASSWORD }}
-        port: 22
-        envs: URL,TITLE,BODY,USER,LABELS
-        script: |
-          cd ~/Papermap
-          npm i --no-save discord.js
-          echo "$TITLE"
-          npm run discord -- "issue" "$URL" "$TITLE" "$BODY" "$USER" "$LABELS"
+      run: |
+        # Only the script and its 2 packages are installed, not the whole project
+        mkdir -p /tmp/discord && cp scripts/discord.js /tmp/discord/ && cd /tmp/discord
+        echo '{"type": "module"}' > package.json
+        npm install --no-audit --no-fund discord.js@14 dotenv@16
+        echo "$TITLE"
+        node discord.js "issue" "$URL" "$TITLE" "$BODY" "$USER" "$LABELS"
