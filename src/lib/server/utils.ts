@@ -5,6 +5,15 @@ import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 
 
+// $env/dynamic/private holds the .env file in development, but in production it stays empty when
+// Node runs with the New Relic ESM loader (--experimental-loader). The real environment variables
+// are always in process.env, so it is the fallback.
+function secret(name: string): string | undefined
+{
+	return env[name] || process.env[name] || undefined;
+}
+
+
 export const constants = {
 	DEV: import.meta.env.DEV,
 	PROD: import.meta.env.PROD,
@@ -17,12 +26,12 @@ export const constants = {
 	FAKE_DATA: import.meta.env['VITE_FAKE_DATA'] === 'true',
 	// Secrets are read at runtime (not baked into the build), so the Docker image holds none.
 	// They are getters because $env/dynamic/private cannot be read while prerendering.
-	get GITHUB_APP_ID() { return env['GITHUB_APP_ID'] ? parseInt(env['GITHUB_APP_ID']) as number : undefined; },
-	get GITHUB_PRIVATE_KEY() { return env['GITHUB_PRIVATE_KEY'] as string | undefined; },
-	get GITHUB_CLIENT_ID() { return env['GITHUB_CLIENT_ID'] as string | undefined; },
-	get GITHUB_CLIENT_SECRET() { return env['GITHUB_CLIENT_SECRET'] as string | undefined; },
-	get GITHUB_INSTALLATION_ID() { return env['GITHUB_INSTALLATION_ID'] ? parseInt(env['GITHUB_INSTALLATION_ID']) as number : undefined; },
-	get OPENALEX_EMAIL() { return env['OPENALEX_EMAIL'] || ''; },
+	get GITHUB_APP_ID() { const id = secret('GITHUB_APP_ID'); return id ? parseInt(id) as number : undefined; },
+	get GITHUB_PRIVATE_KEY() { return secret('GITHUB_PRIVATE_KEY'); },
+	get GITHUB_CLIENT_ID() { return secret('GITHUB_CLIENT_ID'); },
+	get GITHUB_CLIENT_SECRET() { return secret('GITHUB_CLIENT_SECRET'); },
+	get GITHUB_INSTALLATION_ID() { const id = secret('GITHUB_INSTALLATION_ID'); return id ? parseInt(id) as number : undefined; },
+	get OPENALEX_EMAIL() { return secret('OPENALEX_EMAIL') || ''; },
 	GITHUB_OWNER: 'angeluriot',
 	GITHUB_REPO: 'Papermap',
 	GITHUB_DEFAULT_BRANCH: 'main',
