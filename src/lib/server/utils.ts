@@ -8,7 +8,7 @@ import { join } from 'node:path';
 export const constants = {
 	DEV: import.meta.env.DEV,
 	PROD: import.meta.env.PROD,
-	BASE_URL: import.meta.env.DEV ? 'http://localhost:5173' : 'https://papermap.org',
+	BASE_URL: import.meta.env.DEV ? 'http://localhost:5173' : 'https://www.papermap.org',
 	BASE_PATH: process.cwd(),
 	STATIC_DIR: join(process.cwd(), 'static'),
 	LIB_DIR: join(process.cwd(), 'src/lib'),

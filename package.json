@@ -31,7 +31,7 @@
 	"bugs": {
 		"url": "https://github.com/angeluriot/Papermap/issues"
 	},
-	"homepage": "https://papermap.org",
+	"homepage": "https://www.papermap.org",
 	"dependencies": {
 		"@faker-js/faker": "^9.6.0",
 		"@octokit/auth-app": "^7.1.5",

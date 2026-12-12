@@ -37,7 +37,7 @@ export async function edit_map(map: DataMap, edits: Edits): Promise<DataMap>
 export function get_pr_texts(map: DataMap, map_id: string, comment: string | undefined, discord_username: string | undefined, data: Edits)
 {
 	const title = `[✏️ Map Update]: ${map.question.short}`;
-	const map_title = `**[${map.question.short}](https://papermap.org/maps/${map_id})**`;
+	const map_title = `**[${map.question.short}](https://www.papermap.org/maps/${map_id})**`;
 	let description = `This PR makes changes to the map ${map_title} using the web interface.`;
 
 	description += '\n\n## ✏️ Changes';
