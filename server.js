@@ -146,6 +146,9 @@ function match_endpoint(method, path)
 const app = express();
 app.set('trust proxy', true);
 
+// Used by Docker and the monitoring to know if the server is up, and which version runs.
+app.get('/health', (_req, res) => res.json({ status: 'ok', version: process.env.GIT_SHA || 'dev' }));
+
 app.use(async (req, res, next) =>
 {
 	const method = req.method;
