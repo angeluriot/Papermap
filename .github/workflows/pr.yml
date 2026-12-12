@@ -28,6 +28,6 @@ jobs:
         envs: URL,TITLE,BODY,USER,LABELS
         script: |
           cd ~/Papermap
-          npm i discord.js
+          npm i --no-save discord.js
           echo "$TITLE"
           npm run discord -- "pull request" "$URL" "$TITLE" "$BODY" "$USER" "$LABELS"
